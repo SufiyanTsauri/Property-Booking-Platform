@@ -30,4 +30,12 @@ export class RoomsService {
 
     return this.roomRepository.save(room);
   }
+
+  async getRoomsByProperty(propertyId: string): Promise<Room[]> {
+    const property = await this.propertyRepository.findOne({ where: { id: propertyId } });
+    if (!property) {
+      throw new NotFoundException(`Property with ID "${propertyId}" not found`);
+    }
+    return this.roomRepository.find({ where: { propertyId } });
+  }
 }

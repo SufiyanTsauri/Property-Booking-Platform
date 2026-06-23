@@ -94,7 +94,14 @@ describe('Booking Platform (e2e)', () => {
       expect(roomRes.body.id).toBeDefined();
       expect(roomRes.body.availableUnit).toBe(5);
 
-      // 3. Get property details (should return info + list of available rooms)
+      // 3. Get rooms of the property
+      const roomsListRes = await request(app.getHttpServer())
+        .get(`/properties/${propertyId}/rooms`)
+        .expect(200);
+      expect(roomsListRes.body).toHaveLength(1);
+      expect(roomsListRes.body[0].name).toBe('Deluxe Suite');
+
+      // 4. Get property details (should return info + list of available rooms)
       const detailRes = await request(app.getHttpServer())
         .get(`/properties/${propertyId}`)
         .expect(200);
