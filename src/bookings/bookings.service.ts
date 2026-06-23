@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Booking, BookingStatus } from './entities/booking.entity';
 import { Room } from '../rooms/entities/room.entity';
+import { Property } from '../properties/entities/property.entity';
 import { Coupon, CouponType } from '../coupons/entities/coupon.entity';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
@@ -35,14 +36,17 @@ export class BookingsService {
       const room = await entityManager.findOne(Room, {
         where: { id: roomId },
         lock: { mode: 'pessimistic_write' },
-        relations: { property: true },
       });
 
       if (!room) {
         throw new NotFoundException(`Room with ID "${roomId}" not found`);
       }
 
-      if (!room.property) {
+      const property = await entityManager.findOne(Property, {
+        where: { id: room.propertyId },
+      });
+
+      if (!property) {
         throw new NotFoundException(`Property for room ID "${roomId}" not found`);
       }
 
